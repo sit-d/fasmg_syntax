@@ -25,10 +25,29 @@ Fixtures for exercising `fasmg.tmLanguage.json` and, optionally, the real
 
 ## Running
 
-See `../scripts/validate.py` (once added). The script should:
+From the repository root, run the low-cost syntax and generator checks first:
 
-1. Assemble every `pass/*.g` and assert exit code 0.
-2. Assemble every `fail/*.g` and assert exit code ≠ 0.
-3. Optionally tokenize with a TextMate engine (e.g. `vscode-textmate`) and
-   check that `pass/` produces no `invalid.*` scopes, while each `fail/` file
-   with a matching `.expect` sidecar produces the listed scope.
+```sh
+python3 -m py_compile scripts/*.py
+python3 scripts/gen_all.py --lint
+```
+
+`gen_all.py --lint` regenerates the TextMate and Notepad++ outputs under
+`dist/` from `scripts/spec.py`, then validates every regex pattern in
+`dist/fasmg.tmLanguage.json`.
+
+To validate the fixtures against a real fasmg executable, run:
+
+```sh
+python3 scripts/validate.py --fasmg /path/to/fasmg
+```
+
+If `--fasmg` is omitted, `validate.py` searches the documented local Windows
+paths and `PATH`. The script:
+
+1. Assembles every `pass/*.g` and asserts exit code 0.
+2. Assembles every `fail/*.g` and asserts exit code ≠ 0.
+
+A future TextMate-tokenization check could additionally assert that `pass/`
+fixtures produce no `invalid.*` scopes, while each `fail/` file with a matching
+`.expect` sidecar produces the listed scope.
